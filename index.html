@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MINES - PKR</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(600px 300px at 50% -50px,rgba(250,204,21,.30),transparent),radial-gradient(500px 300px at 100% 0,rgba(34,197,94,.22),transparent),radial-gradient(400px 250px at 0 100%,rgba(168,85,247,.20),transparent),#0b0e1e;color:#fff;min-height:100vh;overflow-x:hidden}
+.sweep{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,#facc15,#22c55e,#facc15,transparent);z-index:99;animation:sweep 1.2s ease forwards}
+@keyframes sweep{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.floatDia{position:fixed;font-size:16px;opacity:.5;pointer-events:none;z-index:1;animation:floatUp 5s infinite}
+@keyframes floatUp{0%{transform:translateY(20px) rotate(0);opacity:0}20%{opacity:.6}100%{transform:translateY(-120px) rotate(40deg);opacity:0}}
+.top{background:rgba(21,26,48,.92);backdrop-filter:blur(10px);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(250,204,21,.25);position:relative;z-index:20}
+.logo{font-weight:900;font-size:21px;text-shadow:0 0 20px rgba(250,204,21,.7)}.logo span{color:#facc15}
+.topRight{display:flex;gap:8px;align-items:center;position:relative}
+.bal{background:linear-gradient(180deg,#2a2f52,#232742);padding:8px 12px;border-radius:999px;font-weight:900;font-size:14px;border:1px solid #facc15;box-shadow:0 0 16px rgba(250,204,21,.35)}.bal b{color:#4ade80}
+.menuBtn{background:#232742;border:1px solid #3a3f5c;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
+.menuDrop{position:absolute;top:44px;right:0;background:linear-gradient(180deg,#2a2f52,#1e2342);border:1px solid #facc15;border-radius:14px;min-width:210px;display:none;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.6);z-index:50;animation:pop .25s}
+.menuDrop.show{display:block}
+.menuDrop button{width:100%;background:transparent;border:none;color:#fff;padding:13px 14px;text-align:left;font-weight:800;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.menuDrop button:last-child{border-bottom:none}
+.menuDrop button:active{background:rgba(250,204,21,.15)}
+.menuDrop button .on{color:#4ade80}
+.menuDrop button .off{color:#f87171}
+.menuDrop button small{display:block;font-size:10px;color:#94a3b8;font-weight:600}
+.wrap{padding:10px;max-width:480px;margin:0 auto;position:relative;z-index:2}
+.card{background:linear-gradient(180deg,#262b52,#1a1e38);border:1px solid rgba(250,204,21,.45);border-radius:22px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 35px rgba(250,204,21,.12);position:relative;overflow:hidden}
+.card:before{content:'';position:absolute;top:-50px;left:-40px;width:170px;height:170px;background:radial-gradient(circle,rgba(250,204,21,.3),transparent 70%);pointer-events:none}
+.card:after{content:'';position:absolute;bottom:-60px;right:-30px;width:170px;height:170px;background:radial-gradient(circle,rgba(34,197,94,.22),transparent 70%);pointer-events:none}
+.levels{display:flex;gap:7px;margin-bottom:12px;position:relative}
+.levels button{flex:1;border:1px solid #3a3f5c;background:#0f1326;color:#cbd5e1;padding:12px 0;border-radius:999px;font-weight:900;cursor:pointer;font-size:13px;transition:.2s}
+.levels button.on-low{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border-color:#86efac;box-shadow:0 0 16px rgba(34,197,94,.6);transform:scale(1.03)}
+.levels button.on-med{background:linear-gradient(180deg,#fde047,#facc15);color:#000;border-color:#fff;box-shadow:0 0 16px rgba(250,204,21,.7);transform:scale(1.03)}
+.levels button.on-hard{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff;border-color:#fca5a5;box-shadow:0 0 16px rgba(239,68,68,.7);transform:scale(1.03)}
+.controls{display:flex;gap:8px;align-items:flex-end;position:relative}
+.field{flex:1;min-width:92px;animation:fadeUp .5s ease both}
+.field:nth-child(2){animation-delay:.1s}.field:nth-child(3){animation-delay:.2s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.field label{display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;font-weight:700}
+.field input,.field select{width:100%;background:#0f1326;border:1px solid #3a3f52;color:#fff;padding:11px;border-radius:10px;font-weight:900;text-align:center;font-size:15px;outline:none}
+.field input:focus,.field select:focus{border-color:#facc15;box-shadow:0 0 12px rgba(250,204,21,.35)}
+.btnStart{width:100%;background:linear-gradient(180deg,#4ade80,#22c55e);color:#fff;border:none;padding:12px;border-radius:10px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #15803d,0 0 18px rgba(34,197,94,.5)}
+.btnStart:active{transform:translateY(2px);box-shadow:none}
+.btnCash{width:100%;margin-top:10px;background:linear-gradient(180deg,#fff176,#facc15,#eab308);color:#000;border:none;padding:13px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 #a16207,0 0 20px rgba(250,204,21,.5);position:relative;overflow:hidden}
+.btnCash:after{content:'';position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine 2.2s infinite}
+@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+.btnCash:disabled{opacity:.45;box-shadow:none}.btnCash:disabled:after{display:none}
+.ladder{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none;position:relative}
+.ladder::-webkit-scrollbar{display:none}
+.ladder div{flex:0 0 auto;background:#0f1326;border:1px solid #2a2f52;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.ladder div b{color:#facc15}
+.ladder div.done{background:#14532d;border-color:#22c55e;box-shadow:0 0 12px rgba(34,197,94,.5)}
+.ladder div.done b{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px;position:relative}
+.cell{background:linear-gradient(180deg,#3a4175,#2e345a);border:1px solid #5a628a;border-radius:12px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 3px 0 #1a1e38,0 0 8px rgba(255,255,255,.05)}
+.cell:active{transform:scale(.94)}
+.cell.diamond{background:linear-gradient(180deg,#4ade80,#16a34a);border-color:#86efac;box-shadow:0 0 20px rgba(34,197,94,.7);animation:pop .45s}
+.cell.bomb{background:linear-gradient(180deg,#f87171,#dc2626);border-color:#fca5a5;box-shadow:0 0 20px rgba(239,68,68,.7);animation:shake .4s}
+.cell .starPop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;animation:starPop .6s}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes starPop{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.4) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.cell .loadBar{position:absolute;bottom:0;left:0;height:4px;background:linear-gradient(90deg,#facc15,#22c55e);width:0%;box-shadow:0 0 8px #facc15}
+.msg{margin-top:12px;background:#0f1326;border:1px solid #2a2f52;border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:14px;min-height:38px;display:flex;align-items:center;justify-content:center;position:relative}
+.msg.win{color:#4ade80;border-color:#22c55e;box-shadow:0 0 12px rgba(34,197,94,.3)}.msg.lose{color:#f87171;border-color:#ef4444}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:100}
+.popup.show{display:flex}
+.popupBox{background:linear-gradient(180deg,#2a2f52,#1e2342);border:2px solid #facc15;border-radius:20px;padding:24px 28px;text-align:center;animation:pop .4s;max-width:320px;width:90%;box-shadow:0 0 35px rgba(250,204,21,.4)}
+.popupBox .stars{font-size:32px;letter-spacing:6px;animation:starSpin 1s infinite}
+@keyframes starSpin{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(20deg)}}
+.popupBox h2{font-size:24px;margin:8px 0}.popupBox p{color:#4ade80;font-weight:900;font-size:19px}
+.popupBox button{margin-top:14px;background:linear-gradient(180deg,#fde047,#facc15);color:#000;border:none;padding:11px 20px;border-radius:10px;font-weight:900;cursor:pointer;width:100%}
+.depositOverlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:9999}
+.depositOverlay.show{display:flex}
+.depositToast{background:linear-gradient(180deg,#2a2f52,#1e2342);border:2px solid #facc15;border-radius:20px;padding:24px 28px;text-align:center;box-shadow:0 0 40px rgba(250,204,21,.6);animation:pop .35s;width:90%;max-width:300px}
+.depositToast .big{font-size:34px}
+.depositToast h3{margin:6px 0;font-size:19px}
+.depositToast p{color:#facc15;font-weight:900}
+.depositBar{height:4px;background:#0f1326;border-radius:999px;overflow:hidden;margin-top:12px}
+.depositBar div{height:100%;background:linear-gradient(90deg,#facc15,#22c55e);width:100%;animation:depBar 1s linear forwards}
+@keyframes depBar{from{width:100%}to{width:0%}}
+.helpOverlay{position:fixed;inset:0;background:#0b0e1e;z-index:200;display:none;flex-direction:column}
+.helpOverlay.show{display:flex}
+.helpHead{padding:12px 14px;display:flex;align-items:center;gap:10px;background:rgba(21,26,48,.95);border-bottom:1px solid rgba(250,204,21,.25);position:sticky;top:0}
+.helpHead button{background:#232742;border:1px solid #3a3f5c;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+.helpHead b{font-size:18px}
+.helpHead b span{color:#facc15}
+.helpBody{flex:1;overflow-y:auto;padding:14px;max-width:480px;margin:0 auto;width:100%}
+.helpHero{background:linear-gradient(135deg,#facc15,#22c55e);color:#000;border-radius:18px;padding:16px;text-align:center}
+.helpHero .big{font-size:44px}
+.helpHero h2{font-size:20px;margin:4px 0}
+.helpHero p{font-size:13px;font-weight:700;opacity:.8}
+.helpCard{background:linear-gradient(180deg,#262b52,#1a1e38);border:1px solid rgba(250,204,21,.35);border-radius:16px;padding:14px;margin-top:12px}
+.helpCard h3{font-size:15px;color:#facc15;margin-bottom:8px}
+.helpStep{display:flex;gap:10px;margin-top:10px;align-items:flex-start}
+.helpStep .num{width:30px;height:30px;flex:0 0 30px;background:#facc15;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.helpStep b{font-size:14px}
+.helpStep p{font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-top:2px}
+.helpTable{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.helpTable th{background:#0f1326;color:#facc15;padding:9px 6px;text-align:center;font-size:12px}
+.helpTable td{padding:9px 6px;text-align:center;border-top:1px solid #2a2f52;font-weight:700}
+.helpTable td:first-child{text-align:left}
+.helpEx{background:#0f1326;border:1px dashed #facc15;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.7}
+.helpEx b{color:#facc15}
+.helpGood{background:rgba(34,197,94,.12);border:1px solid #22c55e;border-radius:12px;padding:12px;margin-top:12px;font-size:12.5px;line-height:1.6}
+.helpGood b{color:#4ade80}
+.helpClose{margin:14px 0 20px;background:linear-gradient(180deg,#fde047,#facc15);color:#000;border:none;width:100%;padding:13px;border-radius:12px;font-weight:900;cursor:pointer}
+#skyLoading{position:fixed;inset:0;background:radial-gradient(600px 400px at 50% 0%,#facc15,#0b0e1e 70%);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;transition:opacity .5s}
+#skyLoading.hide{opacity:0;pointer-events:none}
+.skyLoadTitle{font-size:38px;font-weight:900;letter-spacing:2px;color:#fff}.skyLoadTitle span{color:#facc15}
+.skyLoadSub{font-size:12px;letter-spacing:4px;color:#94a3b8}
+.skyLoadBar{width:240px;height:8px;background:#1e293b;border-radius:10px;overflow:hidden}
+#skyLoadFill{height:100%;width:0%;background:linear-gradient(90deg,#facc15,#22c55e);transition:width .15s}
+#skyLoadPct{font-size:13px;font-weight:900;color:#facc15}
+.skyLoadMsg{font-size:12px;color:#94a3b8}
+.skyLoadDia{font-size:60px;animation:skyFly 1.4s ease-in-out infinite}
+@keyframes skyFly{0%,100%{transform:translateY(12px)}50%{transform:translateY(-14px) scale(1.08)}}
+</style>
+</head>
+<body>
+<div id="skyLoading"><div class="skyLoadDia">💎</div><div class="skyLoadTitle">MINES<span> PKR</span></div><div class="skyLoadSub">S999 • OFFICIAL GAME</div><div class="skyLoadBar"><div id="skyLoadFill"></div></div><div id="skyLoadPct">0%</div><div class="skyLoadMsg" id="skyLoadMsg">Connecting...</div></div>
+<div class="sweep"></div>
+<div class="floatDia" style="left:10%;top:80%">💎</div>
+<div class="floatDia" style="left:85%;top:70%;animation-delay:1s">💎</div>
+<div class="floatDia" style="left:50%;top:90%;animation-delay:2s">💎</div>
+<div class="top"><div class="logo">💎 MINES <span>PKR</span></div><div class="topRight"><div class="bal"><span id="bal">0</span> <b>PKR</b></div><button class="menuBtn" id="menuBtn" onclick="toggleMenu(event)">⋮</button><div class="menuDrop" id="menuDrop"><button onclick="toggleSound()"><span>🔊 Sound<small>Sounds</small></span><span id="soundState" class="on">ON</span></button><button onclick="toggleMusic()"><span>🎵 Music<small>Diamond Dhun</small></span><span id="musicState" class="on">ON</span></button><button onclick="openHelp()">❓ Help <span>›</span></button></div></div></div>
+<div class="wrap"><div class="card">
+<div class="levels">
+<button id="btnLow" onclick="setLevel('Low')" class="on-low">🟢 LOW</button>
+<button id="btnMed" onclick="setLevel('Medium')">🟡 MEDIUM</button>
+<button id="btnHard" onclick="setLevel('Hard')">🔴 HARD</button>
+</div>
+<div class="controls">
+<div class="field"><label>BET PKR</label><input id="bet" value="1" type="number"></div>
+<div class="field"><label>DIAMOND</label><select id="diamondCount" onchange="buildLadder()"><option value="2">2 💎</option><option value="3">3 💎</option><option value="4" selected>4 💎</option><option value="5">5 💎</option><option value="6">6 💎</option><option value="8">8 💎</option><option value="10">10 💎</option></select></div>
+<div class="field"><label>&nbsp;</label><button class="btnStart" id="startBtn" onclick="startGame()">▶ START</button></div>
+</div>
+<button class="btnCash" id="cashBtn" onclick="cashOut()" disabled><span>💎</span><span id="cashText">CASH OUT - 0 PKR</span><span>💎</span></button>
+<div class="ladder" id="ladder"></div>
+<div class="grid" id="grid"></div>
+<div class="msg" id="msg">START dabao aur Diamond dhoondo 💎</div>
+</div></div>
+<div class="popup" id="popup"><div class="popupBox"><div class="stars">⭐ ⭐ ⭐</div><h2 id="popTitle">WIN!</h2><p id="popAmt">+ 0 PKR</p><div style="font-size:13px;color:#cbd5e1" id="popSub"></div><button onclick="closePopup()">OK</button></div></div>
+<div class="depositOverlay" id="depositOverlay"><div class="depositToast"><div class="big">💰</div><h3>Balance Kam Hai!</h3><p>Please Deposit Karo</p><div class="depositBar"><div id="depBarFill"></div></div></div></div>
+<div class="helpOverlay" id="helpOverlay">
+<div class="helpHead"><button onclick="closeHelp()">←</button><b>💎 MINES <span>HELP</span></b></div>
+<div class="helpBody">
+<div class="helpHero"><div class="big">💎</div><h2>MINES PKR Kaise Khelen?</h2><p>2 Minute me poora game samajh jao</p></div>
+<div class="helpCard"><h3>🎮 Game Kya Hai?</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.6">25 dabbon me <b style="color:#fff">Diamond 💎</b> aur <b style="color:#fff">Bomb 💣</b> chupe hote hain. Tumhe Diamond dhoondna hai. Jitne zyada Diamond milenge, utna zyada paisa milega. Agar Bomb khul gaya to Bet haar jao ge.</p></div>
+<div class="helpCard"><h3>👆 Khelne Ka Tarika - Step By Step</h3>
+<div class="helpStep"><div class="num">1</div><div><b>Level Chuno</b><p>LOW, MEDIUM ya HARD dabao. LOW aasan hai, HARD me jeet zyada hai.</p></div></div>
+<div class="helpStep"><div class="num">2</div><div><b>Bet Likho</b><p>BET PKR wale box me apni Bet likho. Jaise 10, 100 ya 1000 PKR.</p></div></div>
+<div class="helpStep"><div class="num">3</div><div><b>Diamond Chuno</b><p>Kitne Diamond dhoondne hain? 2 se 10 tak chuno. Zyada Diamond = Zyada Jeet.</p></div></div>
+<div class="helpStep"><div class="num">4</div><div><b>START Dabao</b><p>START dabate hi Balance se Bet kat jayegi aur 25 dabbe band ho jayenge.</p></div></div>
+<div class="helpStep"><div class="num">5</div><div><b>Dabba Kholo</b><p>Kisi bhi dabbe par click karo. 💎 nikla to Jeet barhegi, 💣 nikla to haar.</p></div></div>
+<div class="helpStep"><div class="num">6</div><div><b>CASH OUT Dabao</b><p>Jab dil kare CASH OUT daba kar apna jeeta hua paisa turant apne Balance me le lo. Apki jeet apki hai, jab chaaho le lo.</p></div></div>
+</div>
+<div class="helpCard"><h3>💰 Kitni Bet Laga Sakte Ho?</h3>
+<table class="helpTable"><tr><th>LEVEL</th><th>KAM SE KAM</th><th>ZYADA SE ZYADA</th></tr><tr><td>🟢 LOW</td><td>1 PKR</td><td>1,000 PKR</td></tr><tr><td>🟡 MEDIUM</td><td>10 PKR</td><td>5,000 PKR</td></tr><tr><td>🔴 HARD</td><td>30 PKR</td><td>16,000 PKR</td></tr></table>
+<p style="font-size:12px;color:#94a3b8;margin-top:8px;line-height:1.5">Apni Bet hamesha apne Balance ke hisab se lagao. Balance se zyada Bet nahi lagegi.</p></div>
+<div class="helpCard"><h3>💎 Kitna Jeet Sakte Ho?</h3>
+<table class="helpTable"><tr><th>LEVEL</th><th>1 DIAMOND</th><th>MISAL</th></tr><tr><td>🟢 LOW</td><td>1.10x</td><td>100 PKR = 110 PKR</td></tr><tr><td>🟡 MEDIUM</td><td>1.30x</td><td>100 PKR = 130 PKR</td></tr><tr><td>🔴 HARD</td><td>1.50x</td><td>100 PKR = 150 PKR</td></tr></table>
+<div class="helpEx"><b>Misal Samjho:</b><br>LOW me 100 PKR Bet, 4 Diamond chune.<br>1st Diamond = <b>1.10x = 110 PKR</b><br>2nd Diamond = <b>1.92x = 192 PKR</b><br>3rd Diamond = <b>3.37x = 337 PKR</b><br>4th Diamond = <b>5.90x = 590 PKR</b><br><br>Jitne aage jao ge, utna zyada milega. Chaaho to beech me hi CASH OUT kar lo.</div></div>
+<div class="helpCard"><h3>📊 Level Ka Farq</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.7"><b style="color:#4ade80">🟢 LOW:</b> Aasan, choti jeet, kam khatra.<br><b style="color:#facc15">🟡 MEDIUM:</b> Beech wala, achi jeet, thora khatra.<br><b style="color:#f87171">🔴 HARD:</b> Mushkil, sabse bari jeet, zyada khatra. Sirf samajhdar log khelte hain.</p></div>
+<div class="helpCard"><h3>⚠️ Zaroori Baatein</h3><p style="font-size:13px;color:#cbd5e1;line-height:1.7">• 1 Game me sirf utne Diamond hote hain jitne tumne chune hain.<br>• Bomb khul gaya to us Game ki Bet jati hai, agla Game phir se naya moka hai.<br>• CASH OUT kabhi bhi daba sakte ho, apki jeet turant Balance me aa jayegi.<br>• Balance khatam ho to Deposit kar ke phir se khel sakte ho.</p></div>
+<div class="helpGood"><b>💚 Aapke Liye Khushkhabri:</b><br>Apka jeeta hua paisa bilkul mehfooz hai. Jab chaaho CASH OUT karo, paisa turant Balance me aa jayega. Choti Bet se shuru karo, aaram se khelo, jeet apki kismat me hai. Har naya Game naya moka le kar aata hai. Aap jeet sakte ho, himmat rakho!</div>
+<button class="helpClose" onclick="closeHelp()">← WAPIS GAME PAR JAO</button>
+</div></div>
+<script>
+let SUPABASE_URL='https://npbddzvajobwtbelialw.supabase.co';
+let SUPABASE_KEY='sb_publishable_94gVYGFNdCynYBkBsi5qsg_uFl9bNSg';
+let GAME_SECRET='S999-GAME-786-SECRET';
+let UID=new URLSearchParams(location.search).get('uid')||new URLSearchParams(location.search).get('id')||localStorage.getItem('s999_uid')||'';
+if(UID){localStorage.setItem('s999_uid',UID);}
+async function s999_getBalance(){if(!UID)return;try{let r=await fetch(SUPABASE_URL+'/rest/v1/rpc/game_get_balance',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_secret:GAME_SECRET,p_uid:UID})});let b=await r.json();if(typeof b==='number'&&b!==-999999){balance=b;updBal();}}catch(e){}}
+async function s999_update(amount){if(!UID)return;try{await fetch(SUPABASE_URL+'/rest/v1/rpc/game_balance',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_secret:GAME_SECRET,p_uid:UID,p_amount:Math.round(amount)})});s999_getBalance();}catch(e){}}
+let skyP=0;let skyTimer=setInterval(()=>{skyP+=Math.floor(Math.random()*12)+6;if(skyP>=100){skyP=100;clearInterval(skyTimer);}document.getElementById('skyLoadFill').style.width=skyP+'%';document.getElementById('skyLoadPct').textContent=skyP+'%';document.getElementById('skyLoadMsg').textContent=skyP<40?'Connecting...':skyP<80?'Loading Mines...':'Almost Ready...';if(skyP>=100){setTimeout(()=>{document.getElementById('skyLoading').classList.add('hide');s999_getBalance();},400);}},180);
+let balance=0,bet=1,diamondCount=4,diamonds=[],playing=false,opened=0,mults=[],musicOn=true,soundOn=true,audioCtx=null,musicTimer=null,loading=false,level='Low',depBusy=false;
+let cfg={Low:{base:1.10,min:1,max:1000,grow:1.75},Medium:{base:1.30,min:10,max:5000,grow:1.85},Hard:{base:1.50,min:30,max:16000,grow:1.95}};
+function fmt(n){return n.toLocaleString('en-US')}
+function updBal(){document.getElementById('bal').textContent=fmt(balance)}
+function setLevel(l){
+  if(playing){showMsg('Pehle Cash Out karo!','');return}
+  level=l;
+  document.getElementById('btnLow').className=l==='Low'?'on-low':'';
+  document.getElementById('btnMed').className=l==='Medium'?'on-med':'';
+  document.getElementById('btnHard').className=l==='Hard'?'on-hard':'';
+  document.getElementById('bet').value=cfg[l].min;
+  buildLadder();
+}
+function buildLadder(){
+  diamondCount=parseInt(document.getElementById('diamondCount').value);
+  let c=cfg[level]; mults=[]; let m=c.base;
+  for(let i=0;i<diamondCount;i++){ if(i>0) m=m*c.grow; mults.push(Math.round(m*100)/100); }
+  let l=document.getElementById('ladder'); l.innerHTML='';
+  mults.forEach((mm,i)=>{ let d=document.createElement('div'); d.id='lad'+i; d.innerHTML=(i+1)+' 💎 = <b>'+mm+'x</b>'; l.appendChild(d); });
+}
+function buildGrid(){
+  let g=document.getElementById('grid'); g.innerHTML='';
+  for(let i=0;i<25;i++){ let b=document.createElement('button'); b.className='cell'; b.textContent='?'; b.onclick=()=>openCell(i,b); g.appendChild(b); }
+}
+buildLadder(); buildGrid();
+function toggleMenu(e){ e.stopPropagation(); document.getElementById('menuDrop').classList.toggle('show'); }
+document.addEventListener('click',()=>{ document.getElementById('menuDrop').classList.remove('show'); });
+function toggleSound(){ soundOn=!soundOn; let s=document.getElementById('soundState'); s.textContent=soundOn?'ON':'OFF'; s.className=soundOn?'on':'off'; }
+function toggleMusic(){ musicOn=!musicOn; let s=document.getElementById('musicState'); s.textContent=musicOn?'ON':'OFF'; s.className=musicOn?'on':'off'; if(musicOn) playMusic(); else clearInterval(musicTimer); }
+function openHelp(){ document.getElementById('menuDrop').classList.remove('show'); document.getElementById('helpOverlay').classList.add('show'); history.pushState({help:true},''); }
+function closeHelp(){ document.getElementById('helpOverlay').classList.remove('show'); if(history.state&&history.state.help) history.back(); }
+window.addEventListener('popstate',()=>{ document.getElementById('helpOverlay').classList.remove('show'); });
+function getCtx(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(f,d,t='sine',v=0.08,when=0){ if(!soundOn) return; try{ let c=getCtx(),o=c.createOscillator(),g=c.createGain(); o.frequency.setValueAtTime(f,c.currentTime+when); o.type=t; g.gain.setValueAtTime(0.0001,c.currentTime+when); g.gain.linearRampToValueAtTime(v,c.currentTime+when+0.02); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+when+d); o.connect(g); g.connect(c.destination); o.start(c.currentTime+when); o.stop(c.currentTime+when+d+0.05);}catch(e){} }
+function musicTone(f,d,t='triangle',v=0.04,when=0){ if(!musicOn) return; try{ let c=getCtx(),o=c.createOscillator(),g=c.createGain(); o.frequency.setValueAtTime(f,c.currentTime+when); o.type=t; g.gain.setValueAtTime(0.0001,c.currentTime+when); g.gain.linearRampToValueAtTime(v,c.currentTime+when+0.04); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+when+d); o.connect(g); g.connect(c.destination); o.start(c.currentTime+when); o.stop(c.currentTime+when+d+0.05);}catch(e){} }
+// SIRF MUSIC BADLA - Beautiful Diamond Dhun, baqi same
+function playMusic(){ clearInterval(musicTimer); if(!musicOn) return; let notes=[440,523,659,784,659,523,440,349,440,523,659,880,784,659,523]; let idx=0; musicTimer=setInterval(()=>{ musicTone(notes[idx%notes.length],0.65,'triangle',0.035); if(idx%4===0) musicTone(220,0.6,'sine',0.025); idx++; },620); }
+function playDiamond(){ tone(900,0.12,'sine',0.12); tone(1300,0.18,'sine',0.1,0.08); }
+function playBomb(){ tone(200,0.4,'sawtooth',0.15); tone(120,0.5,'sawtooth',0.12,0.1); }
+function playCash(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,0.25,'square',0.09,i*0.11)); }
+function showDeposit(){
+  if(depBusy) return;
+  depBusy=true;
+  let t=document.getElementById('depositOverlay');
+  t.classList.add('show');
+  tone(700,0.15,'square',0.1); tone(900,0.15,'square',0.1,0.12);
+  let bar=document.getElementById('depBarFill');
+  bar.style.animation='none'; void bar.offsetWidth; bar.style.animation='';
+  setTimeout(()=>{ t.classList.remove('show'); depBusy=false; },1000);
+}
+function startGame(){
+  if(depBusy) return;
+  bet=parseInt(document.getElementById('bet').value)||0;
+  let c=cfg[level];
+  if(bet<c.min){ showMsg(level+' me Bet '+c.min+' PKR se kam nahi!','lose'); return; }
+  if(bet>c.max){ showMsg(level+' me Bet '+fmt(c.max)+' PKR se zyada nahi!','lose'); return; }
+  if(bet>balance){ showMsg('Balance Kam Hai! Deposit Karo','lose'); showDeposit(); return; }
+  buildLadder(); balance-=bet; s999_update(-Math.round(bet)); updBal(); playing=true; opened=0; loading=false;
+  diamonds=[]; while(diamonds.length<diamondCount){ let r=Math.floor(Math.random()*25); if(!diamonds.includes(r)) diamonds.push(r); }
+  buildGrid();
+  document.getElementById('cashBtn').disabled=false;
+  document.getElementById('cashText').textContent='CASH OUT - 0 PKR';
+  document.querySelectorAll('.ladder div').forEach(d=>d.classList.remove('done'));
+  showMsg(level+' Start! '+diamondCount+' Diamond dhoondo 💎','');
+  tone(800,0.08,'square',0.06);
+}
+function openCell(i,btn){
+  if(!playing||loading||btn.textContent!=='?') return;
+  loading=true;
+  btn.innerHTML='<div class="loadBar" id="lb"></div>';
+  let bar=document.getElementById('lb'); let w=0;
+  tone(600,0.05,'square',0.04);
+  let iv=setInterval(()=>{
+    w+=12; if(bar) bar.style.width=w+'%';
+    if(w>=100){ clearInterval(iv); loading=false; revealCell(i,btn); }
+  },45);
+}
+function revealCell(i,btn){
+  let isDiamond = diamonds.includes(i);
+  if(isDiamond){
+    btn.classList.add('diamond'); btn.innerHTML='💎<span class="starPop">⭐</span>'; opened++;
+    let cur=mults[opened-1]; let win=Math.round(bet*cur);
+    document.getElementById('cashText').textContent='CASH OUT - '+fmt(win)+' PKR';
+    let lad=document.getElementById('lad'+(opened-1)); if(lad) lad.classList.add('done');
+    showMsg('💎 '+opened+' Diamond = '+cur+'x - Cash Out = '+fmt(win)+' PKR','win');
+    playDiamond();
+    if(opened===diamondCount){ setTimeout(()=>cashOut(true),500); }
+  } else {
+    btn.classList.add('bomb'); btn.innerHTML='💣'; playing=false;
+    showMsg('💥 BOMB! -'+fmt(bet)+' PKR','lose'); playBomb();
+    document.getElementById('cashBtn').disabled=true;
+    document.querySelectorAll('#grid .cell').forEach((c,idx)=>{ c.disabled=true; if(diamonds.includes(idx)&&c.textContent==='?'){c.textContent='💎'; c.classList.add('diamond');} });
+  }
+}
+function cashOut(auto=false){
+  if(!playing||opened===0){ if(!auto) showMsg('Pehle ek Diamond kholo 💎',''); return; }
+  let cur=mults[opened-1]; let win=Math.round(bet*cur);
+  balance+=win; s999_update(Math.round(win)); updBal(); playing=false;
+  document.getElementById('cashBtn').disabled=true;
+  showMsg('💎 CASH OUT! +'+fmt(win)+' PKR - '+cur+'x','win'); playCash();
+  document.getElementById('popTitle').textContent=auto?'🎉 SAB DIAMOND MIL GAYE!':'⭐ CASH OUT!';
+  document.getElementById('popAmt').textContent='+ '+fmt(win)+' PKR';
+  document.getElementById('popSub').textContent=opened+' Diamond - '+cur+'x - '+level;
+  document.getElementById('popup').classList.add('show');
+  document.querySelectorAll('#grid .cell').forEach(c=>c.disabled=true);
+}
+function showMsg(t,cls){ let m=document.getElementById('msg'); m.textContent=t; m.className='msg '+cls; }
+function closePopup(){ document.getElementById('popup').classList.remove('show'); }
+document.addEventListener('click',()=>{ if(musicOn&&!musicTimer) playMusic(); },{once:true});
+window.addEventListener('load',()=>{ playMusic(); });
+</script>
+</body>
+</html>
